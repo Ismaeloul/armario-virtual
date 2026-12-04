@@ -1,9 +1,9 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from sqlalchemy import select
@@ -11,7 +11,7 @@ from sqlalchemy import select
 from . import config
 from .db import SessionLocal, init_db
 from .models import Garment, ShopItem
-from .routers import garments, settings, shop, taste, today
+from .routers import garments, invites, settings, shop, taste, today
 from .services import shopping, storage
 
 
@@ -67,6 +67,44 @@ app.include_router(settings.router)
 app.include_router(today.router)
 app.include_router(taste.router)
 app.include_router(shop.router)
+app.include_router(invites.router)
+
+# Lo único que se deja ver desde fuera: la página de invitada, su API y los archivos del frontend.
+_PUBLIC_PREFIXES = ("/ver/", "/api/guest/", "/assets/", "/icons/")
+_PUBLIC_FILES = {"/manifest.webmanifest", "/favicon.ico"}
+
+
+def is_public_request(request: Request) -> bool:
+    """Si la petición viene de internet: por el nombre público o por pasar por Cloudflare."""
+    if "cf-connecting-ip" in request.headers or "cf-ray" in request.headers:
+        return True
+    for header in ("host", "x-forwarded-host"):
+        host = request.headers.get(header, "").split(",")[0].strip().lower()
+        if host.startswith("["):  # IPv6 con puerto: [::1]:8000
+            host = host.split("]")[0] + "]"
+        else:
+            host = host.split(":")[0]
+        if host and host in config.PUBLIC_HOSTS:
+            return True
+    return False
+
+
+@app.middleware("http")
+async def public_gate(request: Request, call_next):
+    """La app no tiene login: lo que llega de internet solo puede ver lo de las invitaciones (solo lectura)."""
+    if is_public_request(request):
+        path = request.url.path
+        allowed = path.startswith(_PUBLIC_PREFIXES) or path in _PUBLIC_FILES
+        if not allowed or (path.startswith("/api/") and request.method not in ("GET", "HEAD")):
+            return PlainTextResponse("No encontrado", status_code=404)
+    response = await call_next(request)
+    if request.url.path.startswith(("/ver/", "/api/guest/")):
+        # Que el enlace secreto no se vaya en el «Referer» a ningún sitio y que no lo indexen.
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
 
 
 @app.get("/api/health")

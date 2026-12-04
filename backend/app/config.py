@@ -1,6 +1,7 @@
 """Configuración por variables de entorno. Todo lo persistente vive en DATA_DIR."""
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -98,6 +99,17 @@ def shop_limit(store: str, kind: str) -> int:
         return max(1, int(os.environ.get(f"ARMARIO_SHOP_MAX_{kind}_{store.upper()}", default)))
     except ValueError:
         return default
+
+# --- Invitaciones (enlace de solo lectura para enseñar el armario) ---
+# La dirección pública con la que se construyen los enlaces (un túnel de Cloudflare hacia la app).
+PUBLIC_URL = os.environ.get("ARMARIO_PUBLIC_URL", "https://armario.ismaeloul.es").rstrip("/")
+# Los nombres con los que llega lo de fuera. Una petición a uno de ellos (o que pase por Cloudflare) solo
+# puede ver la página de invitada y su API: el resto de la app no sale a internet (no tiene login).
+PUBLIC_HOSTS = {
+    h.strip().lower()
+    for h in [urlparse(PUBLIC_URL).hostname or "", *os.environ.get("ARMARIO_PUBLIC_HOSTS", "").split(",")]
+    if h.strip()
+}
 
 PHOTO_MAX_SIDE = 1600
 THUMB_MAX_SIDE = 480

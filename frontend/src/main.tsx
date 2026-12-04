@@ -15,11 +15,15 @@ import EditarPrenda from "./pages/EditarPrenda";
 import FichaPrenda from "./pages/FichaPrenda";
 import Gustos from "./pages/Gustos";
 import Hoy from "./pages/Hoy";
+import Invitada from "./pages/Invitada";
 import "./theme/tokens.css";
 
 // Tema: primero el guardado en local (instantáneo); luego el de Ajustes en el servidor.
 applyTheme(storedTheme());
-api.settings().then((s) => applyTheme(s.theme)).catch(() => undefined);
+// En la página de invitada no: desde fuera los Ajustes no se pueden leer (ver main.public_gate en el backend).
+if (!window.location.pathname.startsWith("/ver/")) {
+  api.settings().then((s) => applyTheme(s.theme)).catch(() => undefined);
+}
 
 /**
  * Dónde queda el scroll al cambiar de pantalla. Al entrar en una pantalla nueva, arriba del todo (sin
@@ -85,6 +89,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/gustos" element={<Gustos />} />
         <Route path="/compras" element={<Compras />} />
         <Route path="/ajustes" element={<Ajustes />} />
+        <Route path="/ver/:token" element={<Invitada />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

@@ -94,7 +94,19 @@ Un solo usuario y un solo armario, desplegada en casa sobre Umbrel.
   promedian por pareja, las reglas generales pierden peso según el usuario valora eso mismo, la afinidad
   es la misma en Hoy y Gustos y ya no es solo orientativa, «Pasar» cuenta como media valoración, y hay
   una simulación en `tests/test_simulacion.py`. Sin probar en el Umbrel con datos reales.
-- **Publicada en el Umbrel: 0.4.18** (20-11-2026): filtros de Descubrir más potentes (`shopping.ShopFilter`:
+- **Publicada: 0.4.19 (04-12-2026), invitaciones.** Se publicó separando solo esto del trabajo a medias de
+  quitar Gustos (que sigue sin commit en la carpeta). Ajustes → «Invitaciones»: enlace de solo lectura
+  `https://armario.ismaeloul.es/ver/<token>` para enseñar el armario (para quién es, siempre / 1 / 7 / 30 días,
+  visitas y última vez, revocar y quitar). Tabla `invites`, `routers/invites.py` (`/api/invites` para el dueño,
+  `/api/guest/{token}` y sus fotos para la invitada: sin notas, usos, lavadora, etiqueta, IA ni Compras; lo
+  pedido sin llegar no sale), página `pages/Invitada.tsx`. `main.public_gate`: lo que llega por el dominio
+  público (`ARMARIO_PUBLIC_URL`, `ARMARIO_PUBLIC_HOSTS`) o por Cloudflare (`cf-connecting-ip`/`cf-ray`) solo
+  ve `/ver/`, `/api/guest/` (solo GET) y los archivos del frontend; todo lo demás, 404. Decisión del usuario:
+  publicar con un túnel de Cloudflare (app «Cloudflare Tunnel» del Umbrel) apuntando directo al contenedor
+  `http://ismaeloul-armario_web_1:8000`, sin abrir puertos. Probado en local (tests y navegador); el túnel, sin montar. El 04-12-2026 se pasó `ismaeloul.es` a Cloudflare
+  (plan gratuito; nameservers major/naya.ns.cloudflare.com puestos en DonDominio). En DonDominio el dominio
+  está en «Dejar expirar» (caduca el 09-06-2027).
+- **Antes: 0.4.18** (20-11-2026): filtros de Descubrir más potentes (`shopping.ShopFilter`:
   varias tiendas, partes del cuerpo y tipos concretos que se suman, colores, precio máximo en euros y solo
   rebajas; en `/shop/next`, `/like`, `/dislike`, `/undo` como parámetros repetibles y en `/shop/more` como
   listas; también en la reposición y en «Ver más»). La hoja de filtros (`FilterSheet`) vive en `Compras`,

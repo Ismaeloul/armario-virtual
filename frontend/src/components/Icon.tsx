@@ -6,6 +6,8 @@
 import tune from "@tabler/icons/outline/adjustments-horizontal.svg?raw";
 import undo from "@tabler/icons/outline/arrow-back-up.svg?raw";
 import error from "@tabler/icons/outline/alert-circle.svg?raw";
+import link from "@tabler/icons/outline/link.svg?raw";
+import person_add from "@tabler/icons/outline/user-plus.svg?raw";
 import barcode from "@tabler/icons/outline/barcode.svg?raw";
 import notifications from "@tabler/icons/outline/bell.svg?raw";
 import bookmark_add from "@tabler/icons/outline/bookmark.svg?raw";
@@ -91,11 +93,13 @@ const ICONS = {
   favorite_fill,
   history,
   laundry,
+  link,
   location,
   notifications,
   open_in_new,
   package_box,
   palette,
+  person_add,
   photo_camera,
   rain,
   refresh,

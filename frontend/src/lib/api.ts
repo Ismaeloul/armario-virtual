@@ -384,6 +384,47 @@ const shopQuery = (filter?: ShopFilter) => {
   return text ? `?${text}` : "";
 };
 
+export type Invite = {
+  id: number;
+  name: string;
+  url: string;
+  status: "activa" | "caducada" | "revocada";
+  created_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+  last_seen_at: string | null;
+  visits: number;
+};
+
+export type GuestPhoto = { url: string; thumb_url: string };
+export type GuestGarment = {
+  id: number;
+  name: string;
+  type: string;
+  category: string;
+  color_primary: Color;
+  colors_secondary: Color[];
+  pattern: string;
+  style: string;
+  season: string;
+  brand: string | null;
+  size: string | null;
+  details: string;
+  fit: string | null;
+  closure: string | null;
+  hood: boolean;
+  thickness: string | null;
+  cover: GuestPhoto;
+  photos: GuestPhoto[];
+};
+export type GuestView = {
+  guest: string;
+  expires_at: string | null;
+  categories: Record<string, string>;
+  seasons: Record<string, string>;
+  garments: GuestGarment[];
+};
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -452,6 +493,11 @@ export const api = {
   saveApishKey: (key: string) => request<Settings>("/api/settings/apish-key", json("PUT", { key })),
   deleteApishKey: () => request<Settings>("/api/settings/apish-key", { method: "DELETE" }),
   apishAccount: () => request<ApishAccount | null>("/api/settings/apish-account"),
+  invites: () => request<Invite[]>("/api/invites"),
+  createInvite: (name: string, days: number | null) => request<Invite>("/api/invites", json("POST", { name, days })),
+  revokeInvite: (id: number) => request<Invite>(`/api/invites/${id}/revoke`, { method: "POST" }),
+  deleteInvite: (id: number) => request<void>(`/api/invites/${id}`, { method: "DELETE" }),
+  guest: (token: string) => request<GuestView>(`/api/guest/${encodeURIComponent(token)}`),
   updateSettings: (changes: Partial<Settings>) => request<Settings>("/api/settings", json("PATCH", changes)),
   tasteNext: () => request<Taste>("/api/taste/next"),
   tasteForget: () => request<void>("/api/taste", { method: "DELETE" }),

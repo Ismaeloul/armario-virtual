@@ -203,6 +203,21 @@ class ShopItem(Base):
     translated: Mapped[bool | None] = mapped_column(Boolean, nullable=True)  # True = ya traducido
 
 
+class Invite(Base):
+    """Un enlace para que alguien vea el armario sin poder tocar nada. Se puede revocar y puede caducar."""
+
+    __tablename__ = "invites"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(60))  # para quién es
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # la parte secreta del enlace
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # None = permanente
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    visits: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class Setting(Base):
     __tablename__ = "settings"
 

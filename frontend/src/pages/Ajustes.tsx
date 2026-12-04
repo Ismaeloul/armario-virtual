@@ -6,6 +6,7 @@ import { ForgetTaste } from "../components/ForgetTaste";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Field, Segmented, Switch, inputClass } from "../components/Controls";
 import { Icon, type IconName } from "../components/Icon";
+import { Invites } from "../components/Invites";
 import { BottomNav, MainHeader, Screen } from "../components/Layout";
 import { cap, t } from "../i18n/es";
 import { api, mediaUrl, type AIStatus, type CodexModels, type Garment, type Settings } from "../lib/api";
@@ -326,6 +327,11 @@ export default function Ajustes() {
               />
             </Section>
           )}
+
+          <Section label={t.invitaciones.seccion}>
+            <Title icon="link" title={t.invitaciones.titulo} text={t.invitaciones.texto} />
+            <Invites />
+          </Section>
 
           <Section label={t.ajustes.lavadora}>
             <Title
